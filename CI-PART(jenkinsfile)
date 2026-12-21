@@ -1,0 +1,161 @@
+pipeline {
+    agent any
+
+    environment {
+        JAVA_HOME = '/usr/lib/jvm/java-21-amazon-corretto'
+        PATH      = "/usr/lib/jvm/java-21-amazon-corretto/bin:${env.PATH}"
+    }
+
+    stages {
+
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/muralidevops44/muralidevops44-devops-music-store.git'
+            }
+        }
+
+        stage('Build Java') {
+            steps {
+                sh '''
+                rm -rf java-store
+                mkdir java-store
+                cd services/catalog-service
+                mvn clean install
+                cp target/*.jar ../../java-store/
+                '''
+            }
+        }
+
+        stage('Build .NET') {
+            steps {
+                sh '''
+                rm -rf dotnet-store
+                mkdir dotnet-store
+                cd services/inventory-service
+                dotnet publish -c Release -o out
+                cp -r out/. ../../dotnet-store/
+                '''
+            }
+        }
+
+        stage('Build Node.js') {
+            steps {
+                sh '''
+                rm -rf node-store
+                mkdir node-store
+                for s in frontend api-gateway cart-service; do
+                  cd services/$s
+                  npm install
+                  npm run build --if-present
+                  mkdir -p ../../node-store/$s
+                  cp package.json ../../node-store/$s/
+                  cd ../..
+                done
+                '''
+            }
+        }
+
+        stage('Build Python') {
+            steps {
+                sh '''
+                rm -rf python-store
+                mkdir python-store
+                for s in order-service shipping-service; do
+                  pip3 install -r services/$s/requirements.txt
+                  mkdir -p python-store/$s
+                  cp services/$s/requirements.txt python-store/$s/
+                done
+                '''
+            }
+        }
+
+        stage('Build Ruby') {
+            steps {
+                sh '''
+                rm -rf ruby-store
+                mkdir ruby-store
+                cd services/payment-service
+                bundle config set --local path 'vendor/bundle'
+                bundle install
+                cp Gemfile Gemfile.lock ../../ruby-store/
+                '''
+            }
+        }
+
+        stage('Upload to S3') {
+            steps {
+                sh '''
+                aws s3 cp java-store/   s3://chakalimuralitej3/build-${BUILD_NUMBER}/         --recursive --region us-east-1
+                aws s3 cp dotnet-store/ s3://chakalimuralitej32/build-${BUILD_NUMBER}/        --recursive --region us-east-1
+                aws s3 cp node-store/   s3://muralitej3/build-${BUILD_NUMBER}/                --recursive --region us-east-1
+                aws s3 cp python-store/ s3://chakalimuralitej32/build-${BUILD_NUMBER}/python/ --recursive --region us-east-1
+                aws s3 cp ruby-store/   s3://muralitej3/build-${BUILD_NUMBER}/ruby/           --recursive --region us-east-1
+                '''
+            }
+        }
+
+        stage('Buid-Images') {
+            steps {
+                sh '''
+                docker build -t frontendimage:v1   services/frontend
+                docker build -t shippingimage:v1   services/shipping-service
+                docker build -t paymentimage:v1    services/payment-service
+                docker build -t orderimage:v1      services/order-service
+                docker build -t inventoryimage:v1  services/inventory-service
+                docker build -t cartimage:v1       services/cart-service
+                docker build -t catalogimage:v1    services/catalog-service
+                docker build -t loadimage:v1       services/load-generator
+                docker build -t apigatewayimage:v1 services/api-gateway
+                '''
+            }
+        }
+
+        stage('trivy') {
+            steps {
+                sh '''
+                trivy image frontendimage:v1   >> .frontendtxt
+                trivy image shippingimage:v1   >> .shippingtxt
+                trivy image paymentimage:v1    >> .paymenttxt
+                trivy image orderimage:v1      >> .ordertxt
+                trivy image inventoryimage:v1  >> .inventorytxt
+                trivy image cartimage:v1       >> .carttxt
+                trivy image catalogimage:v1    >> .catalogtxt
+                trivy image loadimage:v1       >> .loadtxt
+                trivy image apigatewayimage:v1 >> .apitxt
+                '''
+            }
+        }
+
+        stage('Tag-Push-Regestry') {
+            steps {
+                withDockerRegistry(credentialsId: 'Regestry') {
+                    sh '''
+                    docker tag apigatewayimage:v1 chakalimurali/musicrepo:api
+                    docker tag loadimage:v1       chakalimurali/musicrepo:load
+                    docker tag cartimage:v1       chakalimurali/musicrepo:cart
+                    docker tag catalogimage:v1    chakalimurali/musicrepo:catalog
+                    docker tag inventoryimage:v1  chakalimurali/musicrepo:inventory
+                    docker tag paymentimage:v1    chakalimurali/musicrepo:payment
+                    docker tag orderimage:v1      chakalimurali/musicrepo:order
+                    docker tag shippingimage:v1   chakalimurali/musicrepo:shipping
+                    docker tag frontendimage:v1   chakalimurali/musicrepo:frontend
+                    docker push chakalimurali/musicrepo:api
+                    docker push chakalimurali/musicrepo:cart
+                    docker push chakalimurali/musicrepo:catalog
+                    docker push chakalimurali/musicrepo:payment
+                    docker push chakalimurali/musicrepo:order
+                    docker push chakalimurali/musicrepo:frontend
+                    docker push chakalimurali/musicrepo:load
+                    docker push chakalimurali/musicrepo:inventory
+                    docker push chakalimurali/musicrepo:shipping
+                    '''
+                }
+            }
+        }
+        stage("Deploy"){
+            steps{
+                sh "docker stack deploy murali --compose-file=compose.yml"
+            }
+        }
+    }
+}

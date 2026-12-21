@@ -1,0 +1,124 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: musicshop
+      POSTGRES_USER: musicshop
+      POSTGRES_PASSWORD: musicshop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U musicshop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  redis:
+    image: redis:7
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  catalog-service:
+    image: chakalimurali/musicrepo:catalog
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/musicshop
+      SPRING_DATASOURCE_USERNAME: musicshop
+      SPRING_DATASOURCE_PASSWORD: musicshop
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  inventory-service:
+    image: chakalimurali/musicrepo:inventory
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  cart-service:
+    image: chakalimurali/musicrepo:cart
+    environment:
+      REDIS_URL: redis://redis:6379
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  order-service:
+    image: chakalimurali/musicrepo:order
+    environment:
+      DATABASE_URL: postgresql://musicshop:musicshop@postgres:5432/musicshop
+      PAYMENT_SERVICE_URL: http://payment-service:8085
+      INVENTORY_SERVICE_URL: http://inventory-service:8082
+      SHIPPING_SERVICE_URL: http://shipping-service:8086
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  payment-service:
+    image: chakalimurali/musicrepo:payment
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  shipping-service:
+    image: chakalimurali/musicrepo:shipping
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  api-gateway:
+    image: chakalimurali/musicrepo:api
+    environment:
+      CATALOG_SERVICE_URL: http://catalog-service:8081
+      INVENTORY_SERVICE_URL: http://inventory-service:8082
+      CART_SERVICE_URL: http://cart-service:8083
+      ORDER_SERVICE_URL: http://order-service:8084
+      SHIPPING_SERVICE_URL: http://shipping-service:8086
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  frontend:
+    image: chakalimurali/musicrepo:frontend
+    environment:
+      API_GATEWAY_URL: http://api-gateway:3000
+    ports:
+      - "80:8080"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  load-generator:
+    image: chakalimurali/musicrepo:load
+    environment:
+      API_GATEWAY_URL: http://api-gateway:3000
+      INTERVAL_MS: "3000"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+volumes:
+  pgdata:
