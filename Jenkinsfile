@@ -3,22 +3,22 @@ node {
         checkout scm
     }
 
-    stage('Code-Build') {
+    stage('Code-Build(order-service)') {
         sh '''
+            python3 -m venv venv
+            . venv/bin/activate
+            pip install -r requirements.txt
+            python -m py_compile main.py
             rm -rf python-store
-                mkdir python-store
-                for s in order-service shipping-service; do
-                  pip3 install -r services/$s/requirements.txt
-                  mkdir -p python-store/$s
-                  cp services/$s/requirements.txt python-store/$s/
-                done
+            mkdir -p python-store
+            cp main.py requirements.txt Dockerfile python-store/
         '''
     }
 
     stage('SonarQube Analysis') {
         def scannerHome = tool 'SonarScanner'
 
-        withSonarQubeEnv() {
+        withSonarQubeEnv('mysonar') {
             sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=order-service -Dsonar.sources=. -Dsonar.exclusions=venv/**,python-store/**"
         }
     }
@@ -36,10 +36,10 @@ node {
     }
 
     stage('Trivy') {
-        sh 'trivy image orderimage:v1 > .ordertxt'
+        sh 'trivy image orderimage:v1 > order.txt'
     }
 
-    stage('Tag-Push-Regestry') {
+    stage('Tag-Push-Registry') {
         withDockerRegistry(credentialsId: 'Regestry', url: 'https://index.docker.io/v1/') {
             sh '''
                 docker tag orderimage:v1 chakalimurali/musicrepo:order
