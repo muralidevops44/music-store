@@ -1,5 +1,7 @@
-pipeline {
-    agent any
+node {
+  stage('SCM') {
+    checkout scm
+  }
     stages {
         stage('Code-Build(load-generator)') {
             steps {
@@ -12,6 +14,15 @@ pipeline {
                 '''
             }
         }
+        stage('SonarQube Analysis') {
+    def scannerHome = tool 'SonarScanner';
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner"
+    }
+  }
+        stage('Quality-Gates') {
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  }
         stage('Upload to S3') {
             steps {
                 sh 'aws s3 cp node-store/load-generator/ s3://muralitej3/build-${BUILD_NUMBER}/load-generator/ --recursive --region us-east-1'
