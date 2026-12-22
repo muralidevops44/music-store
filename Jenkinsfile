@@ -13,6 +13,14 @@ node {
             cp -r out/. dotnet-store/
         '''
     }
+    stage('SonarQube Analysis') {
+    def scannerHome = tool 'SonarScanner for .NET'
+    withSonarQubeEnv() {
+        sh "dotnet ${scannerHome}/SonarScanner.MSBuild.dll begin /k:\"inventory-service\""
+        sh "dotnet build --no-incremental"
+        sh "dotnet ${scannerHome}/SonarScanner.MSBuild.dll end"
+    }
+}
 
     stage('Upload to S3') {
         sh '''
