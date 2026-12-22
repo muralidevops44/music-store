@@ -3,15 +3,15 @@ node {
         checkout scm
     }
 
-    stage('Code-Build(order-service)') {
+    stage('Code-Build') {
         sh '''
-            python3 -m venv venv
-            . venv/bin/activate
-            pip install -r requirements.txt
-            python -m py_compile main.py
             rm -rf python-store
-            mkdir -p python-store
-            cp main.py requirements.txt Dockerfile python-store/
+                mkdir python-store
+                for s in order-service shipping-service; do
+                  pip3 install -r services/$s/requirements.txt
+                  mkdir -p python-store/$s
+                  cp services/$s/requirements.txt python-store/$s/
+                done
         '''
     }
 
