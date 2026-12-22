@@ -3,11 +3,12 @@ node {
         checkout scm
     }
 
-    stage('Code-Build(order-service)') {
+        stage('Code-Build') {
         sh '''
+            rm -rf venv
             python3 -m venv venv
             . venv/bin/activate
-            pip install -r requirements.txt
+            python -m pip install -r requirements.txt
             python -m py_compile main.py
             rm -rf python-store
             mkdir -p python-store
