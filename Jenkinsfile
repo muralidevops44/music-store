@@ -3,7 +3,7 @@ node {
         checkout scm
     }
 
-    stage('Code-Build(shipping-service)') {
+    stage('Code-Build') {
         sh '''
             rm -rf venv
             python3 -m venv venv
