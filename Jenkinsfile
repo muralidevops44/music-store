@@ -1,19 +1,24 @@
 pipeline {
     agent any
 
-    stage('Deploy') {
-        withDockerRegistry(credentialsId: 'Regestry') {
-            sh '''
-            docker swarm init
-            docker stack deploy murali --compose-file=compose.yml
-            '''
+    stages {
+        stage('Deploy') {
+            steps {
+                withDockerRegistry(credentialsId: 'Regestry', url: 'https://index.docker.io/v1/') {
+                    sh '''
+                    docker swarm init || true
+                    docker stack deploy murali --compose-file=compose.yml
+                    '''
+                }
+            }
+        }
+
+        stage('Verify') {
+            steps {
+                sh '''
+                docker stack ls
+                '''
+            }
         }
     }
-
-    stage('Verify') {
-        sh '''
-        docker stack ls
-        '''
-        
-    }
-}  
+}
