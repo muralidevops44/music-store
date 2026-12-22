@@ -30,7 +30,7 @@ pipeline {
         }
         stage('Upload to S3') {
             steps {
-                sh 'aws s3 cp node-store/api-gateway/ s3://muralitej3/build-${BUILD_NUMBER}/api-gateway/ --recursive --region us-east-1'
+                sh 'aws s3 cp node-store/api-gateway/ s3://devops-pushpa-app-bucket/build-${BUILD_NUMBER}/frontend/ --recursive --region us-east-1'
             }
         }
         stage('Build-Images') {
