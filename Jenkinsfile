@@ -45,7 +45,7 @@ pipeline {
         }
         stage('Tag-Push-Regestry') {
             steps {
-                withDockerRegistry(credentialsId: 'Regestry', url: 'https://index.docker.io/v1/') {
+                withDockerRegistry(credentialsId: 'Regestry') {
                     sh '''
                         docker tag apigatewayimage:v1 chakalimurali/musicrepo:api
                         docker push chakalimurali/musicrepo:api
