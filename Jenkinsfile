@@ -28,7 +28,7 @@ pipeline {
                 waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
             }
         }
-        stage('Upload to S322222') {
+        stage('Upload to S3') {
             steps {
                 sh 'aws s3 cp node-store/api-gateway/ s3://muralitej3/build-${BUILD_NUMBER}/api-gateway/ --recursive --region us-east-1'
             }
