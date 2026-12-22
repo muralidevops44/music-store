@@ -1,7 +1,6 @@
-node {
-  stage('SCM') {
-    checkout scm
-  }
+pipeline {
+    agent any
+    stages {
   stage('Code-Build') {
     sh '''
       rm -rf node-store
