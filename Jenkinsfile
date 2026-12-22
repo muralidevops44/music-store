@@ -3,7 +3,7 @@ node {
         checkout scm
     }
 
-    stage('Code-Build(inventory-service)') {
+    stage('Code-Build') {
         sh '''
             rm -rf out bin obj dotnet-store .sonarqube
             dotnet restore
