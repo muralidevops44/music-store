@@ -40,7 +40,7 @@ pipeline {
         }
         stage('Trivy') {
             steps {
-                sh 'trivy image frontendimage > .apitxt'
+                sh 'trivy image frontendimage > .frontendtxt'
             }
         }
         stage('Tag-Push-Regestry') {
