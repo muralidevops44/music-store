@@ -1,5 +1,7 @@
-pipeline {
-    agent any
+node {
+    stage('SCM') {
+        checkout scm
+    }
     stages {
         stage('Code-Build(order-service)') {
             steps {
@@ -13,6 +15,15 @@ pipeline {
                     cp main.py requirements.txt Dockerfile python-store/
                 '''
             }
+        }
+        stage('SonarQube Analysis') {
+            def scannerHome = tool 'SonarScanner';
+            withSonarQubeEnv() {
+                sh "${scannerHome}/bin/sonar-scanner"
+            }
+        }
+        stage('Quality-Gates') {
+            waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
         }
         stage('Upload to S3') {
             steps {
