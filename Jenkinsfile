@@ -3,7 +3,7 @@ node {
         checkout scm
     }
 
-    stage('Code-Build(cart-service)') {
+    stage('Code-Build') {
         sh '''
             rm -rf node-store
             mkdir -p node-store/cart-service
