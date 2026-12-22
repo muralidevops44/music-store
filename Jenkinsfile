@@ -36,7 +36,7 @@ pipeline {
 
         stage('Upload to S3') {
             steps {
-                sh 'aws s3 cp python-store/ s3://devops-pushpa-app-bucket/build-${BUILD_NUMBER}/python/shipping-service/ --recursive --region us-east-1'
+                sh 'aws s3 cp python-store/ s3://muralitej3/build-${BUILD_NUMBER}/python/shipping-service/ --recursive --region us-east-1'
     }
 }
         
