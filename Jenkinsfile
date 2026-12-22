@@ -6,6 +6,9 @@ pipeline {
                 sh '''
                     bundle install
                     ruby -c app.rb
+                    bundle config set --local path 'vendor/bundle'
+                    bundle install
+                    cp Gemfile Gemfile.lock ../../ruby-store/
                 '''
             }
         }
