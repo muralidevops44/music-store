@@ -41,7 +41,7 @@ pipeline {
             steps {
                 sh '''
                     aws s3 cp dotnet-store/ \
-                        s3://chakalidevops-pushpa-app-bucket2/build-${BUILD_NUMBER}/inventory-service/ \
+                        s3://devops-pushpa-app-bucket2/build-${BUILD_NUMBER}/inventory-service/ \
                         --recursive --region us-east-1
                 '''
             }
