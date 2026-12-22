@@ -5,10 +5,10 @@ pipeline {
             steps {
                 sh '''
                     rm -rf node-store
-                    mkdir -p node-store/api-gateway
+                    mkdir -p node-store/frontend
                     npm install
                     npm run build --if-present
-                    cp package.json node-store/api-gateway/
+                    cp package.json node-store/frontend/
                 '''
             }
         }
@@ -25,7 +25,7 @@ pipeline {
         }
         stage('Quality-Gates') {
             steps {
-                waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+                waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
             }
         }
         stage('Upload to S3') {
@@ -35,20 +35,20 @@ pipeline {
         }
         stage('Build-Images') {
             steps {
-                sh 'docker build -t apigatewayimage:v1 .'
+                sh 'docker build -t frontendimage .'
             }
         }
         stage('Trivy') {
             steps {
-                sh 'trivy image apigatewayimage:v1 > .apitxt'
+                sh 'trivy image frontendimage > .apitxt'
             }
         }
         stage('Tag-Push-Regestry') {
             steps {
                 withDockerRegistry(credentialsId: 'Regestry') {
                     sh '''
-                        docker tag apigatewayimage:v1 chakalimurali/musicrepo:api
-                        docker push chakalimurali/musicrepo:api
+                        docker tag frontendimage chakalimurali/musicrepo:frontend
+                        docker push chakalimurali/musicrepo:frontend
                     '''
                 }
             }
