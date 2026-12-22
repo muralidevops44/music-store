@@ -1,7 +1,5 @@
-node {
-    stage('SCM') {
-        checkout scm
-    }
+pipeline {
+    agent any
 
     stage('Deploy') {
         withDockerRegistry(credentialsId: 'Regestry') {
