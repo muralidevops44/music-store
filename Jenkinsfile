@@ -41,3 +41,24 @@ pipeline {
         stage('Build-Images') {
             steps {
                 sh 'docker build -t cartimage:v1 .'
+            }
+        }
+
+        stage('Trivy') {
+            steps {
+                sh 'trivy image cartimage:v1 > cart.txt'
+            }
+        }
+
+        stage('Tag-Push-Registry') {
+            steps {
+                withDockerRegistry(credentialsId: 'Regestry', url: 'https://index.docker.io/v1/') {
+                    sh '''
+                        docker tag cartimage:v1 chakalimurali/musicrepo:cart
+                        docker push chakalimurali/musicrepo:cart
+                    '''
+                }
+            }
+        }
+    }
+}
