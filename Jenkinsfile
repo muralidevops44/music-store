@@ -5,7 +5,7 @@ node {
 
     stage('Deploy') {
         withDockerRegistry(credentialsId: 'Regestry') {
-            sh 'docker stack deploy --compose-file=compose.yml murali'
+            sh 'docker stack deploy murali --compose-file=compose.yml'
         }
     }
 
