@@ -4,7 +4,7 @@ node {
         checkout scm
     }
 
-    stage('Code-Build(catalog-service)') {
+    stage('Code-Build') {
         sh '''
             mvn -B clean package -DskipTests
             rm -rf java-store
