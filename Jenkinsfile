@@ -1,5 +1,7 @@
-pipeline {
-    agent any
+node {
+  stage('SCM') {
+    checkout scm
+  }
     stages {
         stage('Code-Build(cart-service)') {
             steps {
@@ -12,6 +14,13 @@ pipeline {
                 '''
             }
         }
+        stage('SonarQube Analysis') {
+    def scannerHome = tool 'SonarScanner';
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner"
+    }
+  }
+        
         stage('Upload to S3') {
             steps {
                 sh 'aws s3 cp node-store/cart-service/ s3://muralitej3/build-${BUILD_NUMBER}/cart-service/ --recursive --region us-east-1'
