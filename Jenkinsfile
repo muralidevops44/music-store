@@ -41,7 +41,7 @@ pipeline {
             steps {
                 sh '''
                     aws s3 cp java-store/ \
-                        s3://devops-pushpa-app-bucket/build-${BUILD_NUMBER}/catalog-service/ \
+                        s3://muralitej3/build-${BUILD_NUMBER}/catalog-service/ \
                         --recursive --region us-east-1
                 '''
             }
