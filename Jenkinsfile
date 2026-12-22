@@ -3,7 +3,7 @@ node {
         checkout scm
     }
 
-    stage('Code-Build(load-generator)') {
+    stage('Code-Build') {
         sh '''
             rm -rf node-store
             mkdir -p node-store/load-generator
