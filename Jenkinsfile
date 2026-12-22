@@ -18,7 +18,7 @@ node {
         }
         stage('SonarQube Analysis') {
             def scannerHome = tool 'SonarScanner';
-            withSonarQubeEnv() {
+            withSonarQubeEnv(mysonar) {
                 sh "${scannerHome}/bin/sonar-scanner"
             }
         }
