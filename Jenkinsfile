@@ -34,7 +34,7 @@ pipeline {
 
         stage('Upload to S3') {
             steps {
-                sh 'aws s3 cp node-store/load-generator/ s3://devops-pushpa-app-bucket/build-${BUILD_NUMBER}/load-generator/ --recursive --region us-east-1'
+                sh 'aws s3 cp node-store/load-generator/ s3://muralitej3/build-${BUILD_NUMBER}/load-generator/ --recursive --region us-east-1'
             }
         }
 
