@@ -1,7 +1,7 @@
 pipeline {
     agent any
     stages {
-        stage('Code-Build(payment-service)') {
+        stage('Code-Build') {
             steps {
                 sh '''
                     bundle config set --local path 'vendor/bundle'
@@ -11,6 +11,22 @@ pipeline {
                     mkdir -p ruby-store
                     cp app.rb Gemfile Gemfile.lock config.ru Dockerfile ruby-store/
                 '''
+            }
+        }
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('mysonar') {
+                        sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=payment-service -Dsonar.sources=. -Dsonar.exclusions=vendor/**,ruby-store/**"
+                    }
+                }
+            }
+        }
+        stage('Quality-Gates') {
+            steps {
+                waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
             }
         }
         stage('Upload to S3') {
