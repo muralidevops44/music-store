@@ -5,12 +5,11 @@ pipeline {
         stage('Code-Build') {
             steps {
                 sh '''
-                    rm -rf python-store
-                    mkdir python-store
+                    rm -rf venv python-store
+                    python3 -m venv venv
                     . venv/bin/activate
                     python -m pip install -r requirements.txt
                     python -m py_compile main.py
-                    rm -rf python-store
                     mkdir -p python-store
                     cp main.py requirements.txt Dockerfile python-store/
                 '''
