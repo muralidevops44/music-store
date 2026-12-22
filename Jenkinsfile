@@ -29,7 +29,7 @@ node {
     stage('SonarQube Analysis') {
         def scannerHome = tool 'SonarScanner for .NET'
 
-        withSonarQubeEnv() {
+        withSonarQubeEnv(mysonar) {
             sh """
                 dotnet ${scannerHome}/SonarScanner.MSBuild.dll begin \
                 /k:"inventory-service"
