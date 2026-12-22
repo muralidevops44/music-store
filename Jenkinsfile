@@ -37,4 +37,31 @@ pipeline {
 
         stage('Upload to S3') {
             steps {
-                sh 'aws s3 cp python-store/ s3://chakalimuralitej32/build-${BUILD_NUMBER}/python/ord
+                sh 'aws s3 cp python-store/ s3://chakalimuralitej32/build-${BUILD_NUMBER}/python/order-service/ --recursive --region us-east-1'
+            }
+        }
+
+        stage('Build-Images') {
+            steps {
+                sh 'docker build -t orderimage:v1 .'
+            }
+        }
+
+        stage('Trivy') {
+            steps {
+                sh 'trivy image orderimage:v1 > order.txt'
+            }
+        }
+
+        stage('Tag-Push-Registry') {
+            steps {
+                withDockerRegistry(credentialsId: 'Regestry', url: 'https://index.docker.io/v1/') {
+                    sh '''
+                        docker tag orderimage:v1 chakalimurali/musicrepo:order
+                        docker push chakalimurali/musicrepo:order
+                    '''
+                }
+            }
+        }
+    }
+}
