@@ -3,7 +3,10 @@ pipeline {
 
     stage('Deploy') {
         withDockerRegistry(credentialsId: 'Regestry') {
-            sh 'docker stack deploy murali --compose-file=compose.yml'
+            sh '''
+            docker swarm init
+            docker stack deploy murali --compose-file=compose.yml
+            '''
         }
     }
 
