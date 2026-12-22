@@ -25,7 +25,7 @@ pipeline {
         }
         stage('Quality-Gates') {
             steps {
-                waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
+                waitForQualityGate abortPipeline: true, credentialsId: 'sonar-id'
             }
         }
         stage('Upload to S3') {
