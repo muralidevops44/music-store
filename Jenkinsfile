@@ -20,7 +20,9 @@ node {
       sh "${scannerHome}/bin/sonar-scanner"
     }
   }
-        
+       stage('Quality-Gates') {
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  } 
         stage('Upload to S3') {
             steps {
                 sh 'aws s3 cp node-store/cart-service/ s3://muralitej3/build-${BUILD_NUMBER}/cart-service/ --recursive --region us-east-1'
