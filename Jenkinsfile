@@ -5,8 +5,8 @@ pipeline {
         stage('Code-Build') {
             steps {
                 sh '''
-                    rm -rf venv
-                    python3 -m venv venv
+                    rm -rf python-store
+                    mkdir python-store
                     . venv/bin/activate
                     python -m pip install -r requirements.txt
                     python -m py_compile main.py
