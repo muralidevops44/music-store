@@ -12,6 +12,16 @@ pipeline {
                 '''
             }
         }
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+                    withSonarQubeEnv() {
+                        sh "${scannerHome}/bin/sonar-scanner"
+                    }
+                }
+            }
+        }
         stage('Upload to S3') {
             steps {
                 sh 'aws s3 cp node-store/frontend/ s3://muralitej3/build-${BUILD_NUMBER}/frontend/ --recursive --region us-east-1'
