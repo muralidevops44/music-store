@@ -2,7 +2,7 @@ node {
   stage('SCM') {
     checkout scm
   }
-  stage('Code-Build(api-gateway)') {
+  stage('Code-Build') {
     sh '''
       rm -rf node-store
       mkdir -p node-store/api-gateway
@@ -17,7 +17,7 @@ node {
       sh "${scannerHome}/bin/sonar-scanner"
     }
   }
-  stage('api-gateway-qualitygate') {
+  stage('Quality-Gates') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('Upload to S3') {
