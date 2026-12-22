@@ -14,11 +14,17 @@ node {
         '''
     }
     stage('SonarQube Analysis') {
-    def scannerHome = tool 'SonarScanner for .NET'
-    withSonarQubeEnv() {
-        sh "dotnet ${scannerHome}/SonarScanner.MSBuild.dll begin /k:\"inventory-service\""
-        sh "dotnet build --no-incremental"
-        sh "dotnet ${scannerHome}/SonarScanner.MSBuild.dll end"
+    withSonarQubeEnv('mysonar') {
+        sh '''
+            dotnet tool update --global dotnet-sonarscanner
+            export PATH="$PATH:$HOME/.dotnet/tools"
+
+            dotnet sonarscanner begin /k:"inventory-service" \
+                /d:sonar.host.url="$SONAR_HOST_URL" \
+                /d:sonar.token="$SONAR_AUTH_TOKEN"
+            dotnet build --no-incremental
+            dotnet sonarscanner end /d:sonar.token="$SONAR_AUTH_TOKEN"
+        '''
     }
 }
 
