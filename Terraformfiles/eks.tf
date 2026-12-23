@@ -1,4 +1,3 @@
-
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "20.37.0"
@@ -8,9 +7,8 @@ module "eks" {
   cluster_version = var.kubernetes_version
 
   # EKS API Access
-  cluster_endpoint_private_access = true
-  cluster_endpoint_public_access  = true
-
+  cluster_endpoint_private_access      = true
+  cluster_endpoint_public_access       = true
   cluster_endpoint_public_access_cidrs = var.cluster_endpoint_public_access_cidrs
 
   # Control Plane Logging
@@ -64,11 +62,13 @@ module "eks" {
     }
 
     vpc-cni = {
-      most_recent = true
+      most_recent    = true
+      before_compute = true
     }
 
     eks-pod-identity-agent = {
-      most_recent = true
+      most_recent    = true
+      before_compute = true
     }
   }
 
