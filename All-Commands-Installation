@@ -2,7 +2,6 @@
 # Setup script for the Music Store DevOps project (Amazon Linux 2023)
 # Run as ec2-user:  ./setup.sh
 set -e
-
 # 1. Update the server and install basic tools
 sudo dnf update -y
 sudo dnf install -y git wget unzip tar
