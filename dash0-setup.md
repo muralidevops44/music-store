@@ -12,7 +12,6 @@ Steps used to install and configure the Dash0 Kubernetes operator for the Music 
   - **Auth token** (Settings → Auth Tokens)
 
 ## 1. Install the operator
-
 ```bash
 helm repo add dash0-operator https://dash0hq.github.io/dash0-operator
 helm repo update
