@@ -2,9 +2,9 @@
 
 ## Introduction
 
-A demo application with a multi microservice architecture that Abhishek created to demonstrate observability implementation using the Dash0 Kubernetes operator.
+A demo application with a multi-microservice architecture, created by Murali to showcase how observability can be implemented using the Dash0 Kubernetes operator.
 
-It is an online store that sells musical instruments. The app is made of 8 microservices written in 5 different languages (Java, Node.js, .NET, Python and Ruby), plus a load generator that acts like real shoppers.
+The application is an online musical instrument store, built from 8 microservices in 5 programming languages (Java, Node.js, .NET, Python and Ruby), with a load generator that simulates real shoppers.
 
 | Service            | Language    | What it does                        |
 |--------------------|-------------|-------------------------------------|
@@ -18,7 +18,6 @@ It is an online store that sells musical instruments. The app is made of 8 micro
 | shipping-service   | Python      | Shipments and tracking              |
 
 ## Architecture
-
 The basic user flow looks like this:
 
 ```
