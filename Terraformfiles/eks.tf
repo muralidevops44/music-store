@@ -29,22 +29,20 @@ module "eks" {
   # Cluster Creator Admin Permissions
   enable_cluster_creator_admin_permissions = true
 
-  # Managed Worker Node Groups
+  # Managed Worker Nodes
   eks_managed_node_groups = {
     learning = {
       name                     = "murali-workers"
       iam_role_use_name_prefix = false
       iam_role_name            = "murali-eks-workers-role"
 
-      # EC2 Instance Configuration
       instance_types = [var.node_instance_type]
 
-      # Autoscaling Configuration
+      # Worker Node Scaling
       min_size     = 3
-      max_size     = 5
       desired_size = 4
+      max_size     = 5
 
-      # Worker Node Subnets
       subnet_ids = module.vpc.private_subnets
 
       # Kubernetes Node Labels
@@ -55,7 +53,7 @@ module "eks" {
     }
   }
 
-  # EKS Add-ons
+  # EKS Addons
   cluster_addons = {
     coredns = {
       most_recent = true
