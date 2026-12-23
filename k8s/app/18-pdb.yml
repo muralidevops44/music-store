@@ -1,0 +1,79 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api
+  namespace: musicrepo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: api}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cart
+  namespace: musicrepo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: cart}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: catalog
+  namespace: musicrepo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: catalog}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: frontend
+  namespace: musicrepo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: frontend}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: inventory
+  namespace: musicrepo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: inventory}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: order
+  namespace: musicrepo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: order}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: payment
+  namespace: musicrepo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: payment}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: shipping
+  namespace: musicrepo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: shipping}

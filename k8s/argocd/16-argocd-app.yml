@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: musicrepo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/muralidevops44/music-store.git   # replace
+    targetRevision: main
+    path: k8s/app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: musicrepo
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false

@@ -1,0 +1,5 @@
+# One namespace for the whole application
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: musicrepo

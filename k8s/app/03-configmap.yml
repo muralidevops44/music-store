@@ -1,0 +1,10 @@
+# Non-secret settings
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: musicrepo-config
+  namespace: musicrepo
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_DB: musicdb
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/musicdb
