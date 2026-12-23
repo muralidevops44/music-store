@@ -1,0 +1,36 @@
+# Apply after 17-monitoring-helm.yml has synced
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: musicrepo-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+  - name: musicrepo
+    rules:
+    - alert: MusicrepoPodRestarting
+      expr: 'increase(kube_pod_container_status_restarts_total{namespace="musicrepo"}[15m]) > 3'
+      for: 5m
+      labels: {severity: warning}
+      annotations:
+        summary: "{{ $labels.pod }} keeps restarting"
+    - alert: MusicrepoDeploymentDown
+      expr: 'kube_deployment_status_replicas_available{namespace="musicrepo"} == 0'
+      for: 2m
+      labels: {severity: critical}
+      annotations:
+        summary: "{{ $labels.deployment }} has no available pods"
+    - alert: MusicrepoPodPending
+      expr: 'kube_pod_status_phase{namespace="musicrepo",phase="Pending"} == 1'
+      for: 10m
+      labels: {severity: warning}
+      annotations:
+        summary: "{{ $labels.pod }} is stuck in Pending"
+    - alert: MusicrepoDiskAlmostFull
+      expr: 'kubelet_volume_stats_available_bytes{namespace="musicrepo"} / kubelet_volume_stats_capacity_bytes{namespace="musicrepo"} < 0.15'
+      for: 10m
+      labels: {severity: warning}
+      annotations:
+        summary: "Disk {{ $labels.persistentvolumeclaim }} has less than 15% free"
