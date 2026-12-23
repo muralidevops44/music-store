@@ -19,10 +19,12 @@ metadata:
   name: postgres
   namespace: musicrepo
 spec:
-  clusterIP: None
-  selector: {app: postgres}
+  selector:
+    app: postgres
   ports:
-  - {port: 5432, targetPort: 5432}
+  - port: 5432
+    targetPort: 5432
+  clusterIP: None
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -30,13 +32,14 @@ metadata:
   name: postgres
   namespace: musicrepo
 spec:
-  serviceName: postgres
   replicas: 1
   selector:
-    matchLabels: {app: postgres}
+    matchLabels:
+      app: postgres
   template:
     metadata:
-      labels: {app: postgres}
+      labels:
+        app: postgres
     spec:
       containers:
       - name: postgres
@@ -44,20 +47,24 @@ spec:
         ports:
         - containerPort: 5432
         envFrom:
-        - secretRef: {name: postgres-secret}
+        - secretRef:
+            name: postgres-secret
         env:
         - name: PGDATA
           value: /var/lib/postgresql/data/pgdata
         volumeMounts:
         - name: data
           mountPath: /var/lib/postgresql/data
+  serviceName: postgres
   volumeClaimTemplates:
   - metadata:
       name: data
     spec:
-      accessModes: [ReadWriteOnce]
+      accessModes:
+      - ReadWriteOnce
       resources:
-        requests: {storage: 5Gi}
+        requests:
+          storage: 5Gi
 ---
 apiVersion: v1
 kind: Service
@@ -65,10 +72,12 @@ metadata:
   name: redis
   namespace: musicrepo
 spec:
-  clusterIP: None
-  selector: {app: redis}
+  selector:
+    app: redis
   ports:
-  - {port: 6379, targetPort: 6379}
+  - port: 6379
+    targetPort: 6379
+  clusterIP: None
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -76,30 +85,36 @@ metadata:
   name: redis
   namespace: musicrepo
 spec:
-  serviceName: redis
   replicas: 1
   selector:
-    matchLabels: {app: redis}
+    matchLabels:
+      app: redis
   template:
     metadata:
-      labels: {app: redis}
+      labels:
+        app: redis
     spec:
       containers:
       - name: redis
         image: redis:7
-        args: ["--appendonly", "yes"]
+        args:
+        - --appendonly
+        - 'yes'
         ports:
         - containerPort: 6379
         volumeMounts:
         - name: data
           mountPath: /data
+  serviceName: redis
   volumeClaimTemplates:
   - metadata:
       name: data
     spec:
-      accessModes: [ReadWriteOnce]
+      accessModes:
+      - ReadWriteOnce
       resources:
-        requests: {storage: 1Gi}
+        requests:
+          storage: 1Gi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -109,10 +124,12 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: api}
+    matchLabels:
+      app: api
   template:
     metadata:
-      labels: {app: api}
+      labels:
+        app: api
     spec:
       containers:
       - name: api
@@ -127,9 +144,12 @@ metadata:
   name: api
   namespace: musicrepo
 spec:
-  selector: {app: api}
+  selector:
+    app: api
   ports:
-  - {port: 8080, targetPort: 8080}
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -139,10 +159,12 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: cart}
+    matchLabels:
+      app: cart
   template:
     metadata:
-      labels: {app: cart}
+      labels:
+        app: cart
     spec:
       containers:
       - name: cart
@@ -157,9 +179,12 @@ metadata:
   name: cart
   namespace: musicrepo
 spec:
-  selector: {app: cart}
+  selector:
+    app: cart
   ports:
-  - {port: 8080, targetPort: 8080}
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -169,10 +194,12 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: catalog}
+    matchLabels:
+      app: catalog
   template:
     metadata:
-      labels: {app: catalog}
+      labels:
+        app: catalog
     spec:
       containers:
       - name: catalog
@@ -185,10 +212,14 @@ spec:
           value: jdbc:postgresql://postgres:5432/musicdb
         - name: SPRING_DATASOURCE_USERNAME
           valueFrom:
-            secretKeyRef: {name: postgres-secret, key: POSTGRES_USER}
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_USER
         - name: SPRING_DATASOURCE_PASSWORD
           valueFrom:
-            secretKeyRef: {name: postgres-secret, key: POSTGRES_PASSWORD}
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_PASSWORD
 ---
 apiVersion: v1
 kind: Service
@@ -196,9 +227,12 @@ metadata:
   name: catalog
   namespace: musicrepo
 spec:
-  selector: {app: catalog}
+  selector:
+    app: catalog
   ports:
-  - {port: 8080, targetPort: 8080}
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -208,10 +242,12 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: payment}
+    matchLabels:
+      app: payment
   template:
     metadata:
-      labels: {app: payment}
+      labels:
+        app: payment
     spec:
       containers:
       - name: payment
@@ -226,9 +262,12 @@ metadata:
   name: payment
   namespace: musicrepo
 spec:
-  selector: {app: payment}
+  selector:
+    app: payment
   ports:
-  - {port: 8080, targetPort: 8080}
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -238,10 +277,12 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: order}
+    matchLabels:
+      app: order
   template:
     metadata:
-      labels: {app: order}
+      labels:
+        app: order
     spec:
       containers:
       - name: order
@@ -254,10 +295,14 @@ spec:
           value: jdbc:postgresql://postgres:5432/musicdb
         - name: SPRING_DATASOURCE_USERNAME
           valueFrom:
-            secretKeyRef: {name: postgres-secret, key: POSTGRES_USER}
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_USER
         - name: SPRING_DATASOURCE_PASSWORD
           valueFrom:
-            secretKeyRef: {name: postgres-secret, key: POSTGRES_PASSWORD}
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_PASSWORD
 ---
 apiVersion: v1
 kind: Service
@@ -265,9 +310,12 @@ metadata:
   name: order
   namespace: musicrepo
 spec:
-  selector: {app: order}
+  selector:
+    app: order
   ports:
-  - {port: 8080, targetPort: 8080}
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -277,10 +325,12 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: frontend}
+    matchLabels:
+      app: frontend
   template:
     metadata:
-      labels: {app: frontend}
+      labels:
+        app: frontend
     spec:
       containers:
       - name: frontend
@@ -295,10 +345,12 @@ metadata:
   name: frontend
   namespace: musicrepo
 spec:
-  type: NodePort
-  selector: {app: frontend}
+  selector:
+    app: frontend
   ports:
-  - {port: 80, targetPort: 80}
+  - port: 80
+    targetPort: 80
+  type: NodePort
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -308,10 +360,12 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: load}
+    matchLabels:
+      app: load
   template:
     metadata:
-      labels: {app: load}
+      labels:
+        app: load
     spec:
       containers:
       - name: load
@@ -326,10 +380,12 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: inventory}
+    matchLabels:
+      app: inventory
   template:
     metadata:
-      labels: {app: inventory}
+      labels:
+        app: inventory
     spec:
       containers:
       - name: inventory
@@ -344,9 +400,12 @@ metadata:
   name: inventory
   namespace: musicrepo
 spec:
-  selector: {app: inventory}
+  selector:
+    app: inventory
   ports:
-  - {port: 8080, targetPort: 8080}
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -356,10 +415,12 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: shipping}
+    matchLabels:
+      app: shipping
   template:
     metadata:
-      labels: {app: shipping}
+      labels:
+        app: shipping
     spec:
       containers:
       - name: shipping
@@ -374,6 +435,9 @@ metadata:
   name: shipping
   namespace: musicrepo
 spec:
-  selector: {app: shipping}
+  selector:
+    app: shipping
   ports:
-  - {port: 8080, targetPort: 8080}
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP
