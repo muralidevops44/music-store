@@ -8,6 +8,7 @@ if ! command -v docker >/dev/null 2>&1; then
   sudo systemctl enable --now docker
 fi
 
+
 # 2. Data volume (keeps your repositories and users)
 sudo docker volume create nexus-data
 
