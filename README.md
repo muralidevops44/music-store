@@ -1,7 +1,6 @@
 # Music Store
 
 ## Introduction
-
 A demo application with a multi-microservice architecture, created by Murali to showcase how observability can be implemented using the Dash0 Kubernetes operator.
 
 The application is an online musical instrument store, built from 8 microservices in 5 programming languages (Java, Node.js, .NET, Python and Ruby), with a load generator that simulates real shoppers.
