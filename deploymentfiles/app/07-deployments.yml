@@ -1,0 +1,430 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: musicrepo
+spec:
+  # no "replicas" here: the HPA controls the count
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: api}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: {app: api}
+      containers:
+      - name: api
+        image: chakalimurali/musicrepo:api
+        imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - name: http
+          containerPort: 3000
+        env:
+        - {name: CATALOG_SERVICE_URL, value: 'http://catalog:8080'}
+        - {name: INVENTORY_SERVICE_URL, value: 'http://inventory:8080'}
+        - {name: CART_SERVICE_URL, value: 'http://cart:8080'}
+        - {name: ORDER_SERVICE_URL, value: 'http://order:8080'}
+        - {name: SHIPPING_SERVICE_URL, value: 'http://shipping:8080'}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {memory: 512Mi}
+        startupProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart
+  namespace: musicrepo
+spec:
+  # no "replicas" here: the HPA controls the count
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: cart}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: cart}
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: {app: cart}
+      containers:
+      - name: cart
+        image: chakalimurali/musicrepo:cart
+        imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - name: http
+          containerPort: 8083
+        env:
+        - {name: REDIS_URL, value: 'redis://redis:6379'}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {memory: 512Mi}
+        startupProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: musicrepo
+spec:
+  # no "replicas" here: the HPA controls the count
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: catalog}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: catalog}
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: {app: catalog}
+      containers:
+      - name: catalog
+        image: chakalimurali/musicrepo:catalog
+        imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - name: http
+          containerPort: 8081
+        env:
+        - name: SPRING_DATASOURCE_URL
+          valueFrom: {configMapKeyRef: {name: musicrepo-config, key: SPRING_DATASOURCE_URL}}
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom: {secretKeyRef: {name: postgres-secret, key: POSTGRES_USER}}
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom: {secretKeyRef: {name: postgres-secret, key: POSTGRES_PASSWORD}}
+        resources:
+          requests: {cpu: 100m, memory: 384Mi}
+          limits: {memory: 768Mi}
+        startupProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: musicrepo
+spec:
+  # no "replicas" here: the HPA controls the count
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: frontend}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: frontend}
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: {app: frontend}
+      containers:
+      - name: frontend
+        image: chakalimurali/musicrepo:frontend
+        imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - {name: API_GATEWAY_URL, value: 'http://api:8080'}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {memory: 512Mi}
+        startupProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  namespace: musicrepo
+spec:
+  # no "replicas" here: the HPA controls the count
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: inventory}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: inventory}
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: {app: inventory}
+      containers:
+      - name: inventory
+        image: chakalimurali/musicrepo:inventory
+        imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - name: http
+          containerPort: 8082
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {memory: 512Mi}
+        startupProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order
+  namespace: musicrepo
+spec:
+  # no "replicas" here: the HPA controls the count
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: order}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: order}
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: {app: order}
+      containers:
+      - name: order
+        image: chakalimurali/musicrepo:order
+        imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - name: http
+          containerPort: 8084
+        env:
+        - {name: PAYMENT_SERVICE_URL, value: 'http://payment:8080'}
+        - {name: INVENTORY_SERVICE_URL, value: 'http://inventory:8080'}
+        - {name: SHIPPING_SERVICE_URL, value: 'http://shipping:8080'}
+        - name: POSTGRES_USER
+          valueFrom: {secretKeyRef: {name: postgres-secret, key: POSTGRES_USER}}
+        - name: POSTGRES_PASSWORD
+          valueFrom: {secretKeyRef: {name: postgres-secret, key: POSTGRES_PASSWORD}}
+        - name: POSTGRES_HOST
+          valueFrom: {configMapKeyRef: {name: musicrepo-config, key: POSTGRES_HOST}}
+        - name: POSTGRES_DB
+          valueFrom: {configMapKeyRef: {name: musicrepo-config, key: POSTGRES_DB}}
+        - name: DATABASE_URL
+          value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):5432/$(POSTGRES_DB)
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {memory: 512Mi}
+        startupProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+  namespace: musicrepo
+spec:
+  # no "replicas" here: the HPA controls the count
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: payment}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: payment}
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: {app: payment}
+      containers:
+      - name: payment
+        image: chakalimurali/musicrepo:payment
+        imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - name: http
+          containerPort: 8085
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {memory: 512Mi}
+        startupProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipping
+  namespace: musicrepo
+spec:
+  # no "replicas" here: the HPA controls the count
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: shipping}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: shipping}
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: {app: shipping}
+      containers:
+      - name: shipping
+        image: chakalimurali/musicrepo:shipping
+        imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - name: http
+          containerPort: 8086
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {memory: 512Mi}
+        startupProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 20
